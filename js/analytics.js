@@ -5,10 +5,31 @@
 let spendingChart = null;
 
 function updateChart() {
+  const analyticsSection = document.getElementById("analytics");
+  if (analyticsSection && analyticsSection.hidden) {
+    return;
+  }
+
   const canvas = document.getElementById("spending-chart");
   const chartStatusEl = document.getElementById("chart-status");
 
-  if (!canvas || typeof Chart === "undefined") {
+  if (!canvas) {
+    return;
+  }
+
+  if (typeof Chart === "undefined") {
+    if (chartStatusEl) {
+      chartStatusEl.textContent = "Loading chart...";
+    }
+    loadExternalScript(EXTERNAL_SCRIPTS.CHART_JS)
+      .then(function () {
+        updateChart();
+      })
+      .catch(function () {
+        if (chartStatusEl) {
+          chartStatusEl.textContent = "Chart library not loaded. Check your internet connection.";
+        }
+      });
     return;
   }
 

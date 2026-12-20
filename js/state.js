@@ -13,6 +13,47 @@ const STORAGE_KEYS = {
 
 const FRANKFURTER_API_URL = "https://api.frankfurter.dev/v1/latest?from=INR&to=USD,EUR";
 
+const EXTERNAL_SCRIPTS = {
+  CHART_JS: "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js",
+  JSPDF: "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"
+};
+
+const pendingScriptLoads = {};
+
+function loadExternalScript(url) {
+  if (pendingScriptLoads[url]) {
+    return pendingScriptLoads[url];
+  }
+
+  pendingScriptLoads[url] = new Promise(function (resolve, reject) {
+    if (typeof document === "undefined" || !document.createElement) {
+      reject(new Error("Document unavailable"));
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = url;
+    script.async = true;
+    script.onload = function () {
+      resolve();
+    };
+    script.onerror = function () {
+      delete pendingScriptLoads[url];
+      reject(new Error("Failed to load script: " + url));
+    };
+
+    const target = document.head || document.body || document.documentElement;
+    if (!target || typeof target.appendChild !== "function") {
+      delete pendingScriptLoads[url];
+      reject(new Error("No script container available"));
+      return;
+    }
+    target.appendChild(script);
+  });
+
+  return pendingScriptLoads[url];
+}
+
 const CURRENCY_META = {
   INR: { symbol: "\u20B9", locale: "en-IN", code: "INR" },
   USD: { symbol: "$", locale: "en-US", code: "USD" },

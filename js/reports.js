@@ -86,8 +86,33 @@ function renderReportPreview(totalSalary, totalExpenses, remainingBalance) {
   }
 }
 
-function generatePdfReport() {
+async function generatePdfReport() {
   const reportStatusEl = document.getElementById("report-status");
+  const downloadBtn = document.getElementById("download-report-btn");
+
+  if (typeof jspdf === "undefined") {
+    if (reportStatusEl) {
+      reportStatusEl.textContent = "Preparing PDF library...";
+    }
+    if (downloadBtn) {
+      downloadBtn.disabled = true;
+    }
+    try {
+      await loadExternalScript(EXTERNAL_SCRIPTS.JSPDF);
+    } catch (error) {
+      if (reportStatusEl) {
+        reportStatusEl.textContent = "PDF library not loaded. Please check your internet connection.";
+      }
+      if (downloadBtn) {
+        downloadBtn.disabled = false;
+      }
+      return;
+    }
+    if (downloadBtn) {
+      downloadBtn.disabled = false;
+    }
+  }
+
   const jsPdfNamespace = typeof jspdf !== "undefined" ? jspdf : null;
 
   if (!jsPdfNamespace || typeof jsPdfNamespace.jsPDF !== "function") {

@@ -20,6 +20,7 @@ function createTrashIcon() {
   img.alt = "";
   img.width = 14;
   img.height = 14;
+  img.decoding = "async";
   img.className = "delete-icon";
   img.setAttribute("aria-hidden", "true");
   return img;
